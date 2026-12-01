@@ -469,12 +469,12 @@ public class TaskSystem {
         
         var nameLink = await _db.GetQuotaNameAndLink(user.Id, unit.Key);
         var quotaAmount = await _db.GetQuotaCompleted(user.Id, unit.Key);
-        var quotaHeader = quotaAmount > 0 && quotaAmount < unit.Value.Quota ? "Doing well. Let's keep at it!" : "Good going! You can rest easy now.";
+        var quotaHeader = quotaAmount >= unit.Value.Quota ? "Good going! You can rest easy now." : "Doing well. Let's keep at it!";
 
         var count = Enum.GetValues<NumeralType>().Length;
         var lines = nameLink.Where(s => !string.IsNullOrWhiteSpace(s.Name)).Select((s, i) => $"{((NumeralType)(i % count + 1)).GetEnumDescription()} . [{s.Name.ToUpper()}](<{s.Link}>)");
 
-        var message = $"> **{quotaAmount} / {unit.Value.Quota}** Quota Submitted.\n### {quotaHeader}\n_ _\n{lines}";
+        var message = $"> **{quotaAmount} / {unit.Value.Quota}** Quota Submitted.\n### {quotaHeader}\n_ _\n{string.Join("\n", lines)}";
         
         var embedBuilder = new EmbedBuilder()
             .WithAuthor("|| " + user.Nickname, user.GetGuildAvatarUrl() ?? user.GetAvatarUrl() ?? user.GetDefaultAvatarUrl())
@@ -504,12 +504,12 @@ public class TaskSystem {
         
         var nameLink = await _db.GetQuotaNameAndLink(user.Id, unit.Key);
         var quotaAmount = await _db.GetQuotaCompleted(user.Id, unit.Key);
-        var quotaHeader = quotaAmount > 0 && quotaAmount < unit.Value.Quota ? "Doing well. Let's keep at it!" : "Good going! You can rest easy now.";
+        var quotaHeader = quotaAmount >= unit.Value.Quota ? "Good going! You can rest easy now." : "Doing well. Let's keep at it!";
 
         var count = Enum.GetValues<NumeralType>().Length;
         var lines = nameLink.Where(s => !string.IsNullOrWhiteSpace(s.Name)).Select((s, i) => $"{((NumeralType)(i % count + 1)).GetEnumDescription()} . [{s.Name.ToUpper()}](<{s.Link}>)");
 
-        var message = $"> **{quotaAmount} / {unit.Value.Quota}** Quota Submitted.\n### {quotaHeader}\n_ _\n{lines}";
+        var message = $"> **{quotaAmount} / {unit.Value.Quota}** Quota Submitted.\n### {quotaHeader}\n_ _\n{string.Join("\n", lines)}";
         
         var embedBuilder = new EmbedBuilder()
             .WithAuthor("|| " + user.Nickname, user.GetGuildAvatarUrl() ?? user.GetAvatarUrl() ?? user.GetDefaultAvatarUrl())
