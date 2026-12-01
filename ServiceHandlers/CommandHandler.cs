@@ -666,7 +666,7 @@ public class CommandHandler {
         
         commands.Add(new SlashCommandBuilder()
             .WithName("checkquota")
-            .WithDescription("Checks a person's quota. If they are a part of the Reconnaissance Unit, it checks all quota for that unit.")
+            .WithDescription("Checks a person's quota. For certain units, it checks everyone.")
             .AddOption("enlisted", ApplicationCommandOptionType.User, "The enlisted to check.", isRequired: true)
             .WithDefaultMemberPermissions(GuildPermission.ManageRoles));
         
