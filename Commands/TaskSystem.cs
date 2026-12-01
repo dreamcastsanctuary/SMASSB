@@ -424,14 +424,14 @@ public class TaskSystem {
         }
     }
     
-    internal static readonly Dictionary<string, (string Name, ulong RoleId, int Quota, bool checkAll)> UnitRoles = new(StringComparer.OrdinalIgnoreCase) {
+    internal static readonly Dictionary<string, (string Name, ulong RoleId, int Quota, bool CheckAll, string QuotaMessage)> UnitRoles = new(StringComparer.OrdinalIgnoreCase) {
 
-        ["striker"] = ("Striker", 1557735885192040448, 0, true),
-        ["drillteam"]  = ("Drill Team", 1557736055778713641, 0, true),
-        ["researcher"] = ("Researcher", 1557735964950929558, 1, true),
-        ["journalist"] = ("Journalist", 1557736035495059477, 2, false),
-        ["recon"] = ("Recon", 1568931405134561501, 3, false),
-        ["medic"] = ("Medic", 1557736016016576522, 2, true)
+        ["striker"] = ("Striker", 1557735885192040448, 0, false, ""),
+        ["drillteam"]  = ("Drill Team", 1557736055778713641, 0, false, ""),
+        ["researcher"] = ("Researcher", 1557735964950929558, 1, true, "Research Papers"),
+        ["journalist"] = ("Journalist", 1557736035495059477, 2, false, "Articles"),
+        ["recon"] = ("Recon", 1568931405134561501, 3, true, "Unit Assignments"),
+        ["medic"] = ("Medic", 1557736016016576522, 2, false, "Patient Logs")
     };
 
     public async Task UpdateQuota(SocketSlashCommand command) {
@@ -474,7 +474,7 @@ public class TaskSystem {
         var count = Enum.GetValues<NumeralType>().Length;
         var lines = nameLink.Where(s => !string.IsNullOrWhiteSpace(s.Name)).Select((s, i) => $"{((NumeralType)(i % count + 1)).GetEnumDescription()} ・ [**{s.Name.ToUpper()}**](<{s.Link}>)");
 
-        var message = $"> **{quotaAmount} / {unit.Value.Quota}** Quota Submitted.\n### {quotaHeader}\n_ _\n{string.Join("\n", lines)}";
+        var message = $"> **{quotaAmount} / {unit.Value.Quota}** {unit.Value.QuotaMessage} Submitted.\n### {quotaHeader}\n_ _\n{string.Join("\n", lines)}";
         
         var embedBuilder = new EmbedBuilder()
             .WithAuthor("|| " + user.Nickname, user.GetGuildAvatarUrl() ?? user.GetAvatarUrl() ?? user.GetDefaultAvatarUrl())
