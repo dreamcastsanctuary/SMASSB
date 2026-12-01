@@ -112,7 +112,7 @@ public class CommandHandler {
                 .AddChoice("Transfer", 1).AddChoice("Supporter", 2).AddChoice("HighScouter", 3).AddChoice("MAXScouter",4)
                 .AddChoice("PerfectPitch", 5).AddChoice("WorldClassIdol", 6)
                 .AddChoice("RikugunBukoshoI", 7).AddChoice("RikugunBukoshoII", 8).AddChoice("Rebirth", 9)
-                .AddChoice("ANutritiousBreakfast", 10).AddChoice("Stalemate", 11).AddChoice("CharityDonator",12)
+                .AddChoice("ANutritiousBreakfast", 10).AddChoice("Stalemate", 11).AddChoice("KofiDonator",12).AddChoice("CharityDonator",13)
                 .WithType(ApplicationCommandOptionType.Integer))
             .WithDefaultMemberPermissions(GuildPermission.ManageRoles));
 

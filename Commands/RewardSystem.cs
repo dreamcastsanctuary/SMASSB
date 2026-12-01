@@ -88,7 +88,8 @@ public class RewardSystem {
         [9] = Standard("REBIRTH", 1477926845184872531, "Chest Acc., Color 5", "#839390", true, "Skirt / Pants Change, Chest Acc. Change,", "Hindleg Acc. Change") with { NewId = "NEWGAMEPLUSENLISTED" },
         [10] = Special("A NUTRITIOUS BREAKFAST", 1527907825836097556, 60, 3500, "Please place these codes on your dress on the *Back Bow*. \n✦ **#839390 | #272e2e**\nThen, place these codes on the *Tail*. \n✦ **#0f1111 | #5d6866**\n✦ **#231a16 | #LOCKED**"),
         [11] = Special("STALEMATE", 1527907819649630298, 30, 2000, "Please place this code on your dress on the *Waist Accessory, Main Color 2*. \n✦ **#5d6866**"),
-        [12] = Extraneous("CHARITY DONATOR", 1569194840720408656, "Left Sleeve, Outline 6", "#5d6866")
+        [12] = Extraneous("KO-FI DONATOR", 1567600759929962619, "Right Sleeve, Outline 6", "#5d6866"), 
+        [13] = Extraneous("CHARITY DONATOR", 1569194840720408656, "Left Sleeve, Outline 6", "#5d6866")
     };
 
     public async Task HandleRewardAccompCommand(SocketSlashCommand command) {
