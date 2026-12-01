@@ -472,7 +472,7 @@ public class TaskSystem {
         var quotaHeader = quotaAmount >= unit.Value.Quota ? "Good going! You can rest easy now." : "Doing well. Let's keep at it!";
 
         var count = Enum.GetValues<NumeralType>().Length;
-        var lines = nameLink.Where(s => !string.IsNullOrWhiteSpace(s.Name)).Select((s, i) => $"{((NumeralType)(i % count + 1)).GetEnumDescription()} . [{s.Name.ToUpper()}](<{s.Link}>)");
+        var lines = nameLink.Where(s => !string.IsNullOrWhiteSpace(s.Name)).Select((s, i) => $"{((NumeralType)(i % count + 1)).GetEnumDescription()} ・ [**{s.Name.ToUpper()}**](<{s.Link}>)");
 
         var message = $"> **{quotaAmount} / {unit.Value.Quota}** Quota Submitted.\n### {quotaHeader}\n_ _\n{string.Join("\n", lines)}";
         
