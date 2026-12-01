@@ -658,6 +658,18 @@ public class CommandHandler {
                 .WithDefaultMemberPermissions(GuildPermission.Administrator)
                 .AddOption("enlisted1", ApplicationCommandOptionType.User, "The @ of the enlisted.", isRequired: true).AddOption("enlisted2", ApplicationCommandOptionType.User, "The @ of the enlisted.", isRequired: false).AddOption("enlisted3", ApplicationCommandOptionType.User, "The @ of the enlisted.", isRequired: false).AddOption("enlisted4", ApplicationCommandOptionType.User, "The @ of the enlisted.", isRequired: false).AddOption("enlisted5", ApplicationCommandOptionType.User, "The @ of the enlisted.", isRequired: false).AddOption("enlisted6", ApplicationCommandOptionType.User, "The @ of the enlisted.", isRequired: false).AddOption("enlisted7", ApplicationCommandOptionType.User, "The @ of the enlisted.", isRequired: false).AddOption("enlisted8", ApplicationCommandOptionType.User, "The @ of the enlisted.", isRequired: false).AddOption("enlisted9", ApplicationCommandOptionType.User, "The @ of the enlisted.", isRequired: false).AddOption("enlisted10", ApplicationCommandOptionType.User, "The @ of the enlisted.", isRequired: false));
                 
+        commands.Add(new SlashCommandBuilder()
+            .WithName("updatequota")
+            .WithDescription("Updates your unit quota.")
+            .AddOption("quota_or_task_name", ApplicationCommandOptionType.String, "The name of the quota/task.", isRequired: true)
+            .AddOption("link", ApplicationCommandOptionType.String, "The link to the proof of quota. Can be a message link or an article link.", isRequired: true));
+        
+        commands.Add(new SlashCommandBuilder()
+            .WithName("checkquota")
+            .WithDescription("Checks a person's quota. If they are a part of the Reconnaissance Unit, it checks all quota for that unit.")
+            .AddOption("enlisted", ApplicationCommandOptionType.User, "The enlisted to check.", isRequired: true)
+            .WithDefaultMemberPermissions(GuildPermission.ManageRoles));
+        
         try {
             var builtCommands = commands.Select(c => (ApplicationCommandProperties)c.Build()).ToArray();
             await ((IGuild)guild).BulkOverwriteApplicationCommandsAsync(builtCommands);
@@ -832,6 +844,12 @@ public class CommandHandler {
                 break;
             case "updatetaskprogress":
                 await _taskSystem.HandleUpdateProgressCommand(command);
+                break;
+            case "updatequota":
+                await _taskSystem.UpdateQuota(command);
+                break;
+            case "checkquota":
+                await _taskSystem.CheckQuota(command);
                 break;
 
             default:

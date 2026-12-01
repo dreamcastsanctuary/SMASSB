@@ -588,7 +588,7 @@ public class RoleSystem {
     private static readonly Regex UnitLineRegex = new Regex(@"^\s*(?<name>.+?)\s+(?<units>(?:u(?:drill[\s_-]*team|striker|researcher|journalist|recon|medic)\s*){1,2})$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
     private static readonly Regex UnitTokenRegex = new Regex(@"u(?<unit>drill[\s_-]*team|striker|researcher|journalist|recon|medic)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
     
-    private static readonly Dictionary<string, (string Name, ulong RoleId, string UniformLink, string? GuideLink, string Thumbnail)> UnitRoles = new(StringComparer.OrdinalIgnoreCase) {
+    internal static readonly Dictionary<string, (string Name, ulong RoleId, string UniformLink, string? GuideLink, string Thumbnail)> UnitRoles = new(StringComparer.OrdinalIgnoreCase) {
 
         ["striker"] = ("Striker", 1557735885192040448, "https://discord.com/channels/1471660035854569505/1473516609397063680", null, "61st-emblem.png"),
         ["drillteam"]  = ("Drill Team", 1557736055778713641, "https://sangoidoldefenseforce.vercel.app/nbsvvdokw", null, "61st-emblem.png"),

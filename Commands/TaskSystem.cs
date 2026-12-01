@@ -36,7 +36,7 @@ public class TaskSystem {
             switch (option.Name) {
                 
                 case "assigned_to":
-                    assignedTo = ((SocketGuildUser)option.Value);
+                    assignedTo = _client.GetGuild((ulong)_guildId!).GetUser(((SocketUser)option.Value).Id);
                     break;
                 case "task_name":
                     taskName = option.Value.ToString();
@@ -422,5 +422,100 @@ public class TaskSystem {
             embedBuilder.WithFooter(deadline.Year.Equals(9398) ? $"Progress: {task.Progress}" : $"Progress: {task.Progress}\nDeadline: {deadline.DayOfWeek}, {deadline:MMMM} {deadline.Day}, {deadline.Year}");
             await command.FollowupAsync(embed: embedBuilder.Build(), ephemeral: true);
         }
+    }
+    
+    internal static readonly Dictionary<string, (string Name, ulong RoleId, int Quota, bool checkAll)> UnitRoles = new(StringComparer.OrdinalIgnoreCase) {
+
+        ["striker"] = ("Striker", 1557735885192040448, 0, true),
+        ["drillteam"]  = ("Drill Team", 1557736055778713641, 0, true),
+        ["researcher"] = ("Researcher", 1557735964950929558, 1, true),
+        ["journalist"] = ("Journalist", 1557736035495059477, 2, false),
+        ["recon"] = ("Recon", 1568931405134561501, 3, false),
+        ["medic"] = ("Medic", 1557736016016576522, 2, true)
+    };
+
+    public async Task UpdateQuota(SocketSlashCommand command) {
+
+        if (!_db.GetEnlisted().Contains(command.User.Id.ToString())) {
+            await command.RespondAsync("I can't seem to find you in our database. Are you actually enlisted, or simply playing around?", ephemeral: true);
+            return;
+        }
+        
+        var guild = _client.GetGuild((ulong)_guildId!);
+        var user = guild.GetUser(command.User.Id);
+        
+        var quotaName = "";
+        var quotaLink = "";
+        
+        var unit = UnitRoles.FirstOrDefault(u => u.Value.Quota > 0 && user.Roles.Any(r => r.Id == u.Value.RoleId));
+        if (unit.Key == null) {
+            await command.RespondAsync("Hey! Your unit doesn't have a quota!", ephemeral: true);
+            return;
+        }
+        
+        foreach (var option in command.Data.Options) {
+            switch (option.Name) {
+                case "quota_or_task_name":
+                    quotaName = option.Value.ToString();
+                    break;
+                case "link":
+                    quotaLink = option.Value.ToString();
+                    break;
+            }
+        }
+
+        await _db.AddQuotaCompleted(user.Id, unit.Key, 1, quotaName!, quotaLink!);
+        var deadline = _db.GetQuotaDeadline();
+        
+        var nameLink = await _db.GetQuotaNameAndLink(user.Id, unit.Key);
+        var quotaAmount = await _db.GetQuotaCompleted(user.Id, unit.Key);
+        var quotaHeader = quotaAmount > 0 && quotaAmount < unit.Value.Quota ? "Doing well. Let's keep at it!" : "Good going! You can rest easy now.";
+
+        var count = Enum.GetValues<NumeralType>().Length;
+        var lines = nameLink.Where(s => !string.IsNullOrWhiteSpace(s.Name)).Select((s, i) => $"{((NumeralType)(i % count + 1)).GetEnumDescription()} . [{s.Name.ToUpper()}](<{s.Link}>)");
+
+        var message = $"> **{quotaAmount} / {unit.Value.Quota}** Quota Submitted.\n### {quotaHeader}\n_ _\n{lines}";
+        
+        var embedBuilder = new EmbedBuilder()
+            .WithAuthor("|| " + user.Nickname, user.GetGuildAvatarUrl() ?? user.GetAvatarUrl() ?? user.GetDefaultAvatarUrl())
+            .WithDescription(message)
+            .WithColor(0xBFA55F);
+        
+        await command.RespondAsync(embed: embedBuilder.Build(), ephemeral: true);
+    }
+
+    public async Task CheckQuota(SocketSlashCommand command) {
+        
+        SocketGuildUser? user = null;
+        
+        foreach (var option in command.Data.Options) {
+            switch (option.Name) {
+                case "enlisted":
+                    user = _client.GetGuild((ulong)_guildId!).GetUser(((SocketUser)option.Value).Id);
+                    break;
+            }
+        }
+        
+        var unit = UnitRoles.FirstOrDefault(u => u.Value.Quota > 0 && user.Roles.Any(r => r.Id == u.Value.RoleId));
+        if (unit.Key == null) {
+            await command.RespondAsync("Hey! Your unit doesn't have a quota!", ephemeral: true);
+            return;
+        }
+        
+        var nameLink = await _db.GetQuotaNameAndLink(user.Id, unit.Key);
+        var quotaAmount = await _db.GetQuotaCompleted(user.Id, unit.Key);
+        var quotaHeader = quotaAmount > 0 && quotaAmount < unit.Value.Quota ? "Doing well. Let's keep at it!" : "Good going! You can rest easy now.";
+
+        var count = Enum.GetValues<NumeralType>().Length;
+        var lines = nameLink.Where(s => !string.IsNullOrWhiteSpace(s.Name)).Select((s, i) => $"{((NumeralType)(i % count + 1)).GetEnumDescription()} . [{s.Name.ToUpper()}](<{s.Link}>)");
+
+        var message = $"> **{quotaAmount} / {unit.Value.Quota}** Quota Submitted.\n### {quotaHeader}\n_ _\n{lines}";
+        
+        var embedBuilder = new EmbedBuilder()
+            .WithAuthor("|| " + user.Nickname, user.GetGuildAvatarUrl() ?? user.GetAvatarUrl() ?? user.GetDefaultAvatarUrl())
+            .WithDescription(message)
+            .WithColor(0xBFA55F);
+        
+        await command.RespondAsync(embed: embedBuilder.Build(), ephemeral: true);
     }
 }

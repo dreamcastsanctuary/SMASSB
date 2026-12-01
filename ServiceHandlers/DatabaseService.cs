@@ -136,6 +136,22 @@ public class DatabaseService {
                 LastOverdueReminderDate TEXT
             );
 
+            CREATE TABLE IF NOT EXISTS Quota (
+                UserId TEXT NOT NULL,
+                Unit TEXT NOT NULL,
+                Completed INTEGER NOT NULL DEFAULT 0,
+                PreviousCompleted INTEGER NOT NULL DEFAULT 0,
+                PRIMARY KEY (UserId, Unit)
+            );
+
+            CREATE TABLE IF NOT EXISTS QuotaSubmission (
+                UserId TEXT NOT NULL,
+                Unit TEXT NOT NULL,
+                Name TEXT NOT NULL,
+                Link TEXT NOT NULL,
+                SubmittedAt TEXT NOT NULL
+            );
+
             CREATE TABLE IF NOT EXISTS Tourney (
                 Team TEXT PRIMARY KEY,
                 Territory INTEGER NOT NULL DEFAULT 0
@@ -2342,5 +2358,128 @@ public class DatabaseService {
             }
         }
         return ok;
+    }
+
+    public DateTimeOffset? GetQuotaDeadline() {
+        
+        using var connection = new SqliteConnection(_connectionString);
+        connection.Open();
+
+        var command = connection.CreateCommand();
+        command.CommandText = "SELECT Value FROM SystemState WHERE Key = 'QuotaDeadline'";
+        
+        var result = command.ExecuteScalar();
+        return result is string s && DateTimeOffset.TryParse(s, out var dateTime) ? dateTime : null;
+    }
+    
+    public void SetQuotaDeadline(DateTimeOffset time) {
+        
+        using var connection = new SqliteConnection(_connectionString);
+        connection.Open();
+
+        var command = connection.CreateCommand();
+        command.CommandText = "INSERT INTO SystemState(Key, Value) VALUES ('QuotaDeadline', $value) ON CONFLICT(Key) DO UPDATE SET Value = $value;";
+        command.Parameters.AddWithValue("$value", time.ToString("O"));
+        
+        command.ExecuteNonQuery();
+    }
+
+    public async Task RolloverQuotas() {
+    
+        await using var connection = new SqliteConnection(_connectionString);
+        await connection.OpenAsync();
+    
+        var command = connection.CreateCommand();
+        command.CommandText = "UPDATE Quota SET PreviousCompleted = Completed, Completed = 0;";
+    
+        var command2 = connection.CreateCommand();
+        command2.CommandText = "DELETE FROM QuotaSubmission;";
+    
+        await command.ExecuteNonQueryAsync();
+        await command2.ExecuteNonQueryAsync();
+    }
+
+    public async Task<int> GetQuotaCompleted(ulong userId, string unit) {
+        
+        await using var connection = new SqliteConnection(_connectionString);
+        await connection.OpenAsync();
+
+        var command = connection.CreateCommand();
+        command.CommandText = "SELECT Completed FROM Quota WHERE UserId = $id AND Unit = $unit;";
+        command.Parameters.AddWithValue("$id", userId.ToString());
+        command.Parameters.AddWithValue("unit", unit);
+
+        var result = await command.ExecuteScalarAsync();
+        return result != null ? Convert.ToInt32(result) : 0;
+    }
+    
+    public async Task<List<(string Name, string Link)>> GetQuotaNameAndLink(ulong userId, string unit) {
+    
+        await using var connection = new SqliteConnection(_connectionString);
+        await connection.OpenAsync();
+
+        var command = connection.CreateCommand();
+        command.CommandText = "SELECT Name, Link FROM QuotaSubmission WHERE UserId = $id AND Unit = $unit ORDER BY SubmittedAt;";
+        
+        command.Parameters.AddWithValue("$id", userId.ToString());
+        command.Parameters.AddWithValue("$unit", unit);
+
+        var results = new List<(string Name, string Link)>();
+    
+        await using var reader = await command.ExecuteReaderAsync();
+        while (await reader.ReadAsync()) {
+            results.Add((reader.GetString(0), reader.GetString(1)));
+        }
+    
+        return results;
+    }
+    
+    public async Task<int> AddQuotaCompleted(ulong userId, string unit, int amount, string name, string link) {
+    
+        await using var connection = new SqliteConnection(_connectionString);
+        await connection.OpenAsync();
+
+        var command = connection.CreateCommand();
+        command.CommandText = "INSERT INTO Quota (UserId, Unit, Completed) VALUES ($id, $unit, $amount) ON CONFLICT(UserId, Unit) DO UPDATE SET Completed = Completed + $amount;";
+        
+        command.Parameters.AddWithValue("$id", userId.ToString());
+        command.Parameters.AddWithValue("$unit", unit);
+        command.Parameters.AddWithValue("$amount", amount);
+    
+        var command2 = connection.CreateCommand();
+        command2.CommandText = "INSERT INTO QuotaSubmission (UserId, Unit, Name, Link, SubmittedAt) VALUES ($id, $unit, $name, $link, $now);";
+        
+        command2.Parameters.AddWithValue("$id", userId.ToString());
+        command2.Parameters.AddWithValue("$unit", unit);
+        command2.Parameters.AddWithValue("$name", name);
+        command2.Parameters.AddWithValue("$link", link);
+        command2.Parameters.AddWithValue("$now", DateTimeOffset.UtcNow.ToString("O"));
+
+        await command2.ExecuteNonQueryAsync();
+        return await command.ExecuteNonQueryAsync();
+    }
+    
+    public DateTimeOffset? GetQuotaReminderDeadline() {
+    
+        using var connection = new SqliteConnection(_connectionString);
+        connection.Open();
+
+        var command = connection.CreateCommand();
+        command.CommandText = "SELECT Value FROM SystemState WHERE Key = 'QuotaReminderSent'";
+    
+        var result = command.ExecuteScalar();
+        return result is string s && DateTimeOffset.TryParse(s, out var dateTime) ? dateTime : null;
+    }
+
+    public void SetQuotaReminderDeadline(DateTimeOffset time) {
+    
+        using var connection = new SqliteConnection(_connectionString);
+        connection.Open();
+
+        var command = connection.CreateCommand();
+        command.CommandText = "INSERT INTO SystemState(Key, Value) VALUES ('QuotaReminderSent', $value) ON CONFLICT(Key) DO UPDATE SET Value = $value;";
+        command.Parameters.AddWithValue("$value", time.ToString("O"));
+    
+        command.ExecuteNonQuery();
     }
 }

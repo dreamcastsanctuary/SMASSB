@@ -105,6 +105,7 @@ public class Program {
                     // _ = _extraneousHandler.KickUnEnlisted(guild);
                     _ = _extraneousHandler.AutoEnlistKohosei(guild);
                     _ = _extraneousHandler.WeeklyEarningsRollover();
+                    _ = _extraneousHandler.BiweeklyQuotaRollover();
                     _ = SyncAllRanksToMagazine(guild);
                 }
             }

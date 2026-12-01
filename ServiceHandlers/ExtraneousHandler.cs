@@ -461,6 +461,72 @@ public class ExtraneousHandler {
         return new DateTimeOffset(sundayDate, offset);
     }
     
+    public async Task BiweeklyQuotaRollover() {
+
+        if (_db.GetQuotaDeadline() == null) {
+            var gmt2Offset = TimeSpan.FromHours(2);
+            var nowGmt2 = DateTimeOffset.UtcNow.ToOffset(gmt2Offset);
+            
+            _db.SetQuotaDeadline(GetMostRecentSundayMidnight(nowGmt2, gmt2Offset).AddDays(14));
+        }
+
+        using var timer = new PeriodicTimer(TimeSpan.FromMinutes(15));
+        await RunQuotaReminderIfDue();
+        await RunQuotaRolloverIfDue();
+        while (await timer.WaitForNextTickAsync()) {
+            await RunQuotaReminderIfDue();
+            await RunQuotaRolloverIfDue();
+        }
+    }
+
+    private async Task RunQuotaRolloverIfDue() {
+
+        var nowUtc = DateTimeOffset.UtcNow;
+        var deadline = _db.GetQuotaDeadline() ?? DateTimeOffset.MaxValue;
+
+        if (nowUtc >= deadline) {
+            var nextDeadline = deadline;
+            while (nextDeadline <= nowUtc) nextDeadline = nextDeadline.AddDays(14);
+            
+            _db.SetQuotaDeadline(nextDeadline);
+            await _db.RolloverQuotas();
+        }
+    }
+    
+    private async Task RunQuotaReminderIfDue() {
+
+        var nowUtc = DateTimeOffset.UtcNow;
+        var deadline = _db.GetQuotaDeadline();
+        if (deadline == null) return;
+
+        var alreadyReminded = _db.GetQuotaReminderDeadline() == deadline;
+        var tooEarly = nowUtc < deadline.Value.AddDays(-2);
+        var tooLate = nowUtc >= deadline.Value;
+
+        if (alreadyReminded || tooEarly || tooLate) return;
+
+        _db.SetQuotaReminderDeadline(deadline.Value);
+
+        var guild = _client.GetGuild((ulong)_guildId!);
+        var channel = guild.GetChannel(1486431270941622363) as ITextChannel;
+        var unix = deadline.Value.ToUnixTimeSeconds();
+
+        foreach (var user in guild.Users) {
+            foreach (var unit in TaskSystem.UnitRoles.Where(u => u.Value.Quota > 0 && user.Roles.Any(r => r.Id == u.Value.RoleId))) {
+
+                var completed = await _db.GetQuotaCompleted(user.Id, unit.Key);
+                if (completed >= unit.Value.Quota) continue;
+
+                try {
+                    await Task.Delay(1500);
+                    await user.SendMessageAsync($"> **{completed} / {unit.Value.Quota}** {unit.Value.Name} Quota Submitted.\n### Two days left! Don't forget your quota.\n_ _\nDue <t:{unix}:F> (<t:{unix}:R>).");
+                } catch (HttpException ex) {
+                    if (channel != null) await channel.SendMessageAsync(new MessageSendException(ex.Message, ex).Message);
+                }
+            }
+        }
+    }
+    
     private static bool TryGetTeamRole(string team, out ulong roleId, out string displayName) {
         
         switch (team) {
