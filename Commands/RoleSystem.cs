@@ -588,17 +588,67 @@ public class RoleSystem {
     private static readonly Regex UnitLineRegex = new Regex(@"^\s*(?<name>.+?)\s+(?<units>(?:u(?:drill[\s_-]*team|striker|researcher|journalist|recon|medic)\s*){1,2})$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
     private static readonly Regex UnitTokenRegex = new Regex(@"u(?<unit>drill[\s_-]*team|striker|researcher|journalist|recon|medic)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
     
-    internal static readonly Dictionary<string, (string Name, ulong RoleId, string UniformLink, string? GuideLink, string Thumbnail)> UnitRoles = new(StringComparer.OrdinalIgnoreCase) {
+    internal static readonly Dictionary<string, (string Name, ulong RoleId, string UniformLink, string WinterUniformLink, string? GuideLink, string Thumbnail)> UnitRoles = new(StringComparer.OrdinalIgnoreCase) {
 
-        ["striker"] = ("Striker", 1557735885192040448, "https://discord.com/channels/1471660035854569505/1473516609397063680", null, "61st-emblem.png"),
-        ["drillteam"]  = ("Drill Team", 1557736055778713641, "https://sangoidoldefenseforce.vercel.app/nbsvvdokw", null, "61st-emblem.png"),
-        ["researcher"] = ("Researcher", 1557735964950929558, "https://sangoidoldefenseforce.vercel.app/bocokbmrob", "https://docs.google.com/document/d/1XHVLCm9fh7x0ZYHXgSMl90srZ2H7Tags9ule6lW9a4g/edit?usp=sharing", "233rd-emblem.png"),
-        ["journalist"] = ("Journalist", 1557736035495059477, "https://sangoidoldefenseforce.vercel.app/tyebxkvscd", "https://docs.google.com/document/d/18_kBgrC0wux0LhOJIhbGePnxVn2hQi3PB3jLkKDJVQE/edit?usp=sharing", "233rd-emblem.png"),
-        ["recon"] = ("Recon", 1568931405134561501, "https://sangoidoldefenseforce.vercel.app/bomyx", "https://docs.google.com/document/d/1kR_UppQhhbonCBp3TsEJcRhrTAzyFknTTF3AA3v0toE/edit?tab=t.0", "233rd-emblem.png"),
-        ["medic"] = ("Medic", 1557736016016576522, "https://sangoidoldefenseforce.vercel.app/wonsm", "https://docs.google.com/document/d/17cNiFP86K7Q4dq73WU6AqiBIXj3UaZ4gjhpFkUEmO74/edit?usp=sharing", "45th-emblem.png"),
+        ["striker"] = ("Striker", 1557735885192040448, "https://discord.com/channels/1471660035854569505/1473516609397063680", "", null, "61st-emblem.png"),
+        ["drillteam"]  = ("Drill Team", 1557736055778713641, "https://sangoidoldefenseforce.vercel.app/nbsvvdokw", "https://sangoidoldefenseforce.vercel.app/drkypssdpualy", null, "61st-emblem.png"),
+        ["researcher"] = ("Researcher", 1557735964950929558, "https://sangoidoldefenseforce.vercel.app/bocokbmrob", "https://sangoidoldefenseforce.vercel.app/resylzlhyjodpualy", "https://docs.google.com/document/d/1XHVLCm9fh7x0ZYHXgSMl90srZ2H7Tags9ule6lW9a4g/edit?usp=sharing", "233rd-emblem.png"),
+        ["journalist"] = ("Journalist", 1557736035495059477, "https://sangoidoldefenseforce.vercel.app/tyebxkvscd", "https://sangoidoldefenseforce.vercel.app/journqvbyudpualy", "https://docs.google.com/document/d/18_kBgrC0wux0LhOJIhbGePnxVn2hQi3PB3jLkKDJVQE/edit?usp=sharing", "233rd-emblem.png"),
+        ["recon"] = ("Recon", 1568931405134561501, "https://sangoidoldefenseforce.vercel.app/bomyx", "https://sangoidoldefenseforce.vercel.app/recyljvudpualy", "https://docs.google.com/document/d/1kR_UppQhhbonCBp3TsEJcRhrTAzyFknTTF3AA3v0toE/edit?tab=t.0", "233rd-emblem.png"),
+        ["medic"] = ("Medic", 1557736016016576522, "https://sangoidoldefenseforce.vercel.app/wonsm", "https://sangoidoldefenseforce.vercel.app/medictlkpjdpualy", "https://docs.google.com/document/d/17cNiFP86K7Q4dq73WU6AqiBIXj3UaZ4gjhpFkUEmO74/edit?usp=sharing", "45th-emblem.png"),
     };
     
     private static IEnumerable<ulong> ExclusiveUnitRoleIds => UnitRoles.Values.Select(u => u.RoleId).Where(id => id != 1557736055778713641).Distinct();
+    
+    public async Task UnitWinter(SocketSlashCommand command) {
+    
+        await command.DeferAsync();
+
+        var guild = _client.GetGuild((ulong)_guildId!);
+        var winterUnits = UnitRoles.Values.Where(u => !string.IsNullOrWhiteSpace(u.WinterUniformLink)).ToList();
+
+        var successes = new List<string>();
+        var failures = new List<string>();
+
+        foreach (var member in guild.Users) {
+
+            var memberUnits = winterUnits.Where(u => member.Roles.Any(r => r.Id == u.RoleId)).ToList();
+            if (memberUnits.Count == 0) continue;
+
+            var links = string.Join("\n", memberUnits.Select(u => $"> ***{u.Name}*** ﹒ [**Winter Uniform**](<{u.WinterUniformLink}>)"));
+
+            var dmEmbed = new EmbedBuilder()
+                .WithTitle("❖﹒Winter uniforms are here . .")
+                .WithDescription($"It's getting cold out! Here's your updated uniform:\n\n{links}")
+                .WithThumbnailUrl($"attachment://{memberUnits[0].Thumbnail}")
+                .WithColor(0xBFA55F)
+                .Build();
+
+            var thumbnailPath = Path.Combine(AppContext.BaseDirectory, "Images", memberUnits[0].Thumbnail);
+
+            try {
+                await Task.Delay(1500);
+                
+                var dm = await member.CreateDMChannelAsync();
+                using var thumbnail = new FileAttachment(thumbnailPath);
+                await dm.SendFileAsync(thumbnail, embed: dmEmbed);
+                
+                successes.Add($"<@{member.Id}> ({string.Join(" and ", memberUnits.Select(u => u.Name))})");
+                
+            } catch (Exception ex) {
+                failures.Add($"<@{member.Id}> : couldn't DM them ({ex.Message})");
+                await _logHandler.LogExceptionWatch((ulong)_guildId!, exception: ex);
+            }
+        }
+
+        var description = "";
+        if (successes.Count > 0) description += "**Sent winter uniforms to:**\n" + string.Join("\n", successes) + "\n";
+        if (failures.Count > 0)  description += "\n**Failed to send:**\n" + string.Join("\n", failures);
+
+        if (description.Length == 0) description = "Nobody in a unit with a winter uniform was found.";
+
+        await SendChunkedEmbedAsync(command, "❖﹒Winter uniforms . .", description);
+    }
     
     public async Task UnitAccept(SocketSlashCommand command) {
         
@@ -673,7 +723,7 @@ public class RoleSystem {
 
             var name = lineMatch.Groups["name"].Value.Trim();
 
-            var units = new List<(string Name, ulong RoleId, string UniformLink, string? GuideLink, string Thumbnail)>();
+            var units = new List<(string Name, ulong RoleId, string UniformLink, string WinterUniformLink, string? GuideLink, string Thumbnail)>();
             var duplicateFound = false;
 
             foreach (Match token in UnitTokenRegex.Matches(lineMatch.Groups["units"].Value)) {
@@ -875,7 +925,7 @@ public class RoleSystem {
         }
     }
     
-    private static Embed BuildWelcomeEmbed(List<(string Name, ulong RoleId, string UniformLink, string? GuideLink, string Thumbnail)> units) {
+    private static Embed BuildWelcomeEmbed(List<(string Name, ulong RoleId, string UniformLink, string WinterUniformLink, string? GuideLink, string Thumbnail)> units) {
         
         var plural = units.Count > 1;
         var designation = string.Join(" and ", units.Select(u => u.Name));
@@ -913,7 +963,7 @@ public class RoleSystem {
 
     public static string PrettyName(string enumName) => Regex.Replace(enumName, @"(?<=[a-z])(?=[A-Z0-9])|(?<=[0-9])(?=[A-Z])", " ");
     
-    public async Task   UnitAssignment(SocketSlashCommand command) {
+    public async Task UnitAssignment(SocketSlashCommand command) {
 
         string? operationStr = null, locationStr = null, description = null;
         var unitKeys = new List<string>();

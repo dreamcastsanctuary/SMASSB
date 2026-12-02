@@ -728,6 +728,9 @@ public class CommandHandler {
             case "unitaccept":
                 await _roleSystem.UnitAccept(command);
                 break;
+            case "giveunitswinter":
+                await _roleSystem.UnitWinter(command);
+                break;
             case "unitassignment":
                 await _roleSystem.UnitAssignment(command);
                 break;
