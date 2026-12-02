@@ -169,12 +169,12 @@ public class ExtraneousHandler {
                     }
                 }
                 break;
-            } case 1544439498115383429: { // tanabata
+            } case 1577591742511714356: { // resolutions
                 if (reaction.Emote is Emote emote) {
-                    switch (emote.Id) {
+                    switch (emote.Name) {
 
-                        case 1492222638980989138:
-                            await user.AddRoleAsync(1544434735173083207);
+                        case "snowflake":
+                            await user.AddRoleAsync(1577591099084509216);
                             break;
                     }
                 }
@@ -317,12 +317,12 @@ public class ExtraneousHandler {
                     }
                 }
                 break;
-            } case 1544439498115383429: { // tanabata
+            } case 1577591742511714356: { // resolutions
                 if (reaction.Emote is Emote emote) {
-                    switch (emote.Id) {
+                    switch (emote.Name) {
 
-                        case 1492222638980989138:
-                            await user.RemoveRoleAsync(1544434735173083207);
+                        case "snowflake":
+                            await user.RemoveRoleAsync(1577591099084509216);
                             break;
                     }
                 }
