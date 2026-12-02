@@ -163,6 +163,9 @@ public class ExtraneousHandler {
                         case 1481754840899129406:
                             await user.AddRoleAsync(1547023016452431882);
                             break;
+                        case 1481754863879590089:
+                            await user.AddRoleAsync(1577531543700766771);
+                            break;
                     }
                 }
                 break;
@@ -307,6 +310,9 @@ public class ExtraneousHandler {
                             break;
                         case 1481754840899129406:
                             await user.RemoveRoleAsync(1547023016452431882);
+                            break;
+                        case 1481754863879590089:
+                            await user.RemoveRoleAsync(1577531543700766771);
                             break;
                     }
                 }
