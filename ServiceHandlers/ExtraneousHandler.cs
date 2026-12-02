@@ -170,10 +170,10 @@ public class ExtraneousHandler {
                 }
                 break;
             } case 1577591742511714356: { // resolutions
-                if (reaction.Emote is Emote emote) {
-                    switch (emote.Name) {
+                if (reaction.Emote is Emoji emoji) {
+                    switch (emoji.Name.TrimEnd('\uFE0F')) {
 
-                        case "snowflake":
+                        case "❄":
                             await user.AddRoleAsync(1577591099084509216);
                             break;
                     }
@@ -318,10 +318,10 @@ public class ExtraneousHandler {
                 }
                 break;
             } case 1577591742511714356: { // resolutions
-                if (reaction.Emote is Emote emote) {
-                    switch (emote.Name) {
+                if (reaction.Emote is Emoji emoji) {
+                    switch (emoji.Name.TrimEnd('\uFE0F')) {
 
-                        case "snowflake":
+                        case "❄":
                             await user.RemoveRoleAsync(1577591099084509216);
                             break;
                     }
