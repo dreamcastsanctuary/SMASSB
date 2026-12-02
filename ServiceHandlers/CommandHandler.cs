@@ -670,6 +670,11 @@ public class CommandHandler {
             .AddOption("enlisted", ApplicationCommandOptionType.User, "The enlisted to check.", isRequired: true)
             .WithDefaultMemberPermissions(GuildPermission.ManageRoles));
         
+        commands.Add(new SlashCommandBuilder()
+            .WithName("unitwinter")
+            .WithDescription("Sends the winter uniforms to everyone in a unit.")
+            .WithDefaultMemberPermissions(GuildPermission.Administrator));
+        
         try {
             var builtCommands = commands.Select(c => (ApplicationCommandProperties)c.Build()).ToArray();
             await ((IGuild)guild).BulkOverwriteApplicationCommandsAsync(builtCommands);
