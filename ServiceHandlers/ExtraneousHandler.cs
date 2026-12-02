@@ -173,7 +173,7 @@ public class ExtraneousHandler {
                 if (reaction.Emote is Emoji emoji) {
                     switch (emoji.Name.TrimEnd('\uFE0F')) {
 
-                        case "❄":
+                        case "snowflake":
                             await user.AddRoleAsync(1577591099084509216);
                             break;
                     }
@@ -321,7 +321,7 @@ public class ExtraneousHandler {
                 if (reaction.Emote is Emoji emoji) {
                     switch (emoji.Name.TrimEnd('\uFE0F')) {
 
-                        case "❄":
+                        case "snowflake":
                             await user.RemoveRoleAsync(1577591099084509216);
                             break;
                     }
