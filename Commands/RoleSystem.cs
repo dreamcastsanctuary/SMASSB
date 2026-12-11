@@ -1109,4 +1109,30 @@ public class RoleSystem {
 
         await SendChunkedEmbedAsync(command, "❖﹒Staff promotions . .", description.TrimEnd());
     }
+
+    
+    public async Task HoobaDoobe(SocketSlashCommand command) {
+        
+        await command.DeferAsync();
+
+        var guild = _client.GetGuild((ulong)_guildId!);
+        var channel = guild.GetTextChannel(1575969471737102337);
+        var message = await channel.GetMessageAsync(1577591742511714356);
+
+        var enlisted = new HashSet<ulong>();
+
+        foreach (var (emote, _) in message.Reactions) {
+            
+            var users = await message.GetReactionUsersAsync(emote, int.MaxValue).FlattenAsync();
+            foreach (var user in users)
+                enlisted.Add(user.Id);
+        }
+
+        foreach (var id in enlisted)
+            if (guild.GetUser(id) is SocketGuildUser user)
+                await user.AddRoleAsync(1577591099084509216);
+
+        await command.FollowupAsync("Done and done.");
+    }
+
 }
