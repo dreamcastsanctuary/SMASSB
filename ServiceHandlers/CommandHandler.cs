@@ -675,11 +675,6 @@ public class CommandHandler {
             .WithDescription("Sends the winter uniforms to everyone in a unit.")
             .WithDefaultMemberPermissions(GuildPermission.Administrator));
         
-        commands.Add(new SlashCommandBuilder()
-            .WithName("hoobadoobee")
-            .WithDescription("Sends the winter uniforms to everyone in a unit.")
-            .WithDefaultMemberPermissions(GuildPermission.Administrator));
-        
         try {
             var builtCommands = commands.Select(c => (ApplicationCommandProperties)c.Build()).ToArray();
             await ((IGuild)guild).BulkOverwriteApplicationCommandsAsync(builtCommands);
@@ -695,10 +690,6 @@ public class CommandHandler {
     /// </summary>
     private async Task HandleSlashCommand(SocketSlashCommand command) {
         switch(command.Data.Name) {
-            
-            case "hoobadoobee":
-                await _roleSystem.HoobaDoobe(command);
-                break;
 
             case "tourneyrewards":
                 await _pointSystem.TourneyRewards(command);

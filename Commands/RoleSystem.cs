@@ -942,17 +942,14 @@ public class RoleSystem {
             return text;
         }
 
+        var winterUniforms = units.Where(u => !string.IsNullOrWhiteSpace(u.WinterUniformLink)).Select(u => u.WinterUniformLink).ToList();
+        var winterLine = winterUniforms.Count > 0 ? $"<:sango_a_redarrow:1565905694652243998> {Links(winterUniforms)} to access your Winter uniform{(winterUniforms.Count > 1 ? "s" : "")}.\n" : "";
+
         var guides = units.Where(u => u.GuideLink != null).Select(u => u.GuideLink!).ToList();
+        var guideLine = guides.Count > 0 ? $"<:sango_a_goldarrow:1565905710875676722> {Links(guides)} to read your Basic Guide{(guides.Count > 1 ? "s" : "")}.\n" : "";
 
-        var guideLine = guides.Count > 0
-            ? $"<:sango_a_goldarrow:1565905710875676722> {Links(guides)} to read your Basic Guide{(guides.Count > 1 ? "s" : "")}.\n"
-            : "";
-
-        var advice = guides.Count > 0
-            ? "\nRead your Guide, come up with new ideas / study what you've been given, and speak with your new peers."
-            : "\nCome up with new ideas and speak with your new peers.";
-
-        var description = $"## <:sango_a_beigefourstar:1566153893635690657> ・ Welcome to the {designation} {division}, enlisted.\n_ _\n*We're honored to have you stand by us.*\n\n<:sango_a_redarrow:1565905694652243998> {Links(units.Select(u => u.UniformLink))} to access your Fall uniform{(plural ? "s.\n> -# Make only the helmet for the Drill Team uniforms" : "")}.\n{guideLine}\nYou will eventually be called to an in-person training in the <#1568904427241218069> channel, where you'll be taught how to properly do your new job.\n\nUntil then, get your uniforms in and find a feel for your new responsibilities, however you see fit. \n{advice}\n\n*Good luck, and make us proud.*\n\n> ### <:sango_emblem_mono:1492222638980989138> ⋮ For the Good of All. ⋮ <:sango_a_redfourstar:1565904661922455583>";
+        var advice = guides.Count > 0 ? "\nRead your Guide, come up with new ideas / study what you've been given, and speak with your new peers." : "\nCome up with new ideas and speak with your new peers.";
+        var description = $"## <:sango_a_beigefourstar:1566153893635690657> ・ Welcome to the {designation} {division}, enlisted.\n_ _\n*We're honored to have you stand by us.*\n\n<:sango_a_redarrow:1565905694652243998> {Links(units.Select(u => u.UniformLink))} to access your Fall uniform{(plural ? "s.\n> -# Make only the helmet for the Drill Team uniforms" : "")}.\n{winterLine}{guideLine}\nYou will eventually be called to an in-person training in the <#1568904427241218069> channel, where you'll be taught how to properly do your new job.\n\nUntil then, get your uniforms in and find a feel for your new responsibilities, however you see fit. \n{advice}\n\n*Good luck, and make us proud.*\n\n> ### <:sango_emblem_mono:1492222638980989138> ⋮ For the Good of All. ⋮ <:sango_a_redfourstar:1565904661922455583>";
         
         return new EmbedBuilder()
             .WithDescription(description)
@@ -1109,30 +1106,4 @@ public class RoleSystem {
 
         await SendChunkedEmbedAsync(command, "❖﹒Staff promotions . .", description.TrimEnd());
     }
-
-    
-    public async Task HoobaDoobe(SocketSlashCommand command) {
-        
-        await command.DeferAsync();
-
-        var guild = _client.GetGuild((ulong)_guildId!);
-        var channel = guild.GetTextChannel(1575969471737102337);
-        var message = await channel.GetMessageAsync(1577591742511714356);
-
-        var enlisted = new HashSet<ulong>();
-
-        foreach (var (emote, _) in message.Reactions) {
-            
-            var users = await message.GetReactionUsersAsync(emote, int.MaxValue).FlattenAsync();
-            foreach (var user in users)
-                enlisted.Add(user.Id);
-        }
-
-        foreach (var id in enlisted)
-            if (guild.GetUser(id) is SocketGuildUser user)
-                await user.AddRoleAsync(1577591099084509216);
-
-        await command.FollowupAsync("Done and done.");
-    }
-
 }
