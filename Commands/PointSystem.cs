@@ -535,8 +535,8 @@ public class PointSystem {
         }
 
         foreach (SocketGuildUser user in enlisted) {
-            await _db.AddPoints(user.Id, 3);
-            await _db.AddYen(user.Id, 400);
+            await _db.AddPoints(user.Id, 2);
+            await _db.AddYen(user.Id, 100);
         }
     }
 
