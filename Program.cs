@@ -219,8 +219,8 @@ public class Program {
             .AddSingleton<MusicSystem>()
             
             .AddSingleton<ReminderService>()
-            .AddSingleton<NewsService>()
             .AddSingleton<InactivityService>()
+            .AddSingleton<NewsService>()
             
             .AddHostedService(sp => sp.GetRequiredService<InactivityService>()).AddLavalink().ConfigureLavalink(audioConfig => {
 
