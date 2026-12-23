@@ -19,6 +19,7 @@ public class Program {
     private MeetingSystem? _meetingSystem;
     private ReminderService? _reminderService;
     private InactivityService? _inactivityService;
+    private NewsService? _newsService;
     private DatabaseService? _db;
     
     private static IServiceProvider? _serviceProvider;
@@ -48,6 +49,7 @@ public class Program {
         _meetingSystem = _serviceProvider.GetRequiredService<MeetingSystem>();
         _reminderService = _serviceProvider.GetRequiredService<ReminderService>();
         _inactivityService = _serviceProvider.GetRequiredService<InactivityService>();
+        _newsService = _serviceProvider.GetRequiredService<NewsService>();
         _db = _serviceProvider.GetRequiredService<DatabaseService>();
 
         StartPendingGameServer();
@@ -106,6 +108,7 @@ public class Program {
                     _ = _extraneousHandler.AutoEnlistKohosei(guild);
                     _ = _extraneousHandler.WeeklyEarningsRollover();
                     _ = _extraneousHandler.BiweeklyQuotaRollover();
+                    _ = _newsService.AnnounceNews();
                     _ = SyncAllRanksToMagazine(guild);
                 }
             }
@@ -216,6 +219,7 @@ public class Program {
             .AddSingleton<MusicSystem>()
             
             .AddSingleton<ReminderService>()
+            .AddSingleton<NewsService>()
             .AddSingleton<InactivityService>()
             
             .AddHostedService(sp => sp.GetRequiredService<InactivityService>()).AddLavalink().ConfigureLavalink(audioConfig => {
