@@ -53,7 +53,7 @@ public class NewsService {
             foreach (var item in items.Where(item => !announced.Contains(item.Id))) {
 
                 var builder = new EmbedBuilder()
-                    .WithDescription($"# [{item.Title.Replace("[", "\\[").Replace("]", "\\]")}](https://www.sango.asia{item.Url})\n{item.Summary}\n\nCome check out this article over at SANGO.asia!")
+                    .WithDescription($"### [{item.Title.Replace("[", "\\[").Replace("]", "\\]")}](https://www.sango.asia{item.Url})\n{item.Summary}\n\n> Come check out this article over at SANGO.asia!")
                     .WithColor(0x44786F);
 
                 if (!string.IsNullOrWhiteSpace(item.Image)) {
